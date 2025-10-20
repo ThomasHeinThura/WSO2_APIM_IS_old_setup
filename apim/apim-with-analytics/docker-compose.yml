@@ -2,14 +2,55 @@ version: '2.4'
 services:
   api-manager:
     build: ./dockerfiles/apim
+    container_name: wso2apim
+    restart: unless-stopped
+    environment:
+      - NODE_IP=127.0.0.1
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 1G
     healthcheck:
-      test: ["CMD", "curl", "--fail", "http://localhost:9763/services/Version"]
-      interval: 10s
-      start_period: 180s
-      retries: 20
+      test: ["CMD", "curl", "-k", "-f", "https://localhost:9443/carbon/admin/login.jsp"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
     volumes:
       - ./conf/apim:/home/wso2carbon/wso2-config-volume
-    ports:
-      - "9443:9443"
-      - "8280:8280"
-      - "8243:8243"
+    networks:
+      - traefik-proxy
+    labels:
+      - "traefik.enable=true"
+      
+      # Management Console - am.bimats.com (9443)
+      - "traefik.http.routers.apim-mgmt.rule=Host(`am.bimats.com`)"
+      - "traefik.http.routers.apim-mgmt.entrypoints=websecure"
+      - "traefik.http.routers.apim-mgmt.tls=true"
+      - "traefik.http.routers.apim-mgmt.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.apim-mgmt.service=apim-mgmt-https"
+      
+      # API Gateway - api.bimats.com (8243)
+      - "traefik.http.routers.apim-gateway.rule=Host(`api.bimats.com`)"
+      - "traefik.http.routers.apim-gateway.entrypoints=websecure"
+      - "traefik.http.routers.apim-gateway.tls=true"
+      - "traefik.http.routers.apim-gateway.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.apim-gateway.service=apim-gateway-https"
+      
+      # Management Console HTTPS Service (9443)
+      - "traefik.http.services.apim-mgmt-https.loadbalancer.server.port=9443"
+      - "traefik.http.services.apim-mgmt-https.loadbalancer.server.scheme=https"
+      - "traefik.http.services.apim-mgmt-https.loadbalancer.serverstransport=wso2-transport@file"
+      
+      # API Gateway HTTPS Service (8243)
+      - "traefik.http.services.apim-gateway-https.loadbalancer.server.port=8243"
+      - "traefik.http.services.apim-gateway-https.loadbalancer.server.scheme=https"
+      - "traefik.http.services.apim-gateway-https.loadbalancer.serverstransport=wso2-transport@file"
+
+networks:
+  traefik-proxy:
+    external: true

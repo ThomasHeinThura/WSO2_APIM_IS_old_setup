@@ -17,8 +17,7 @@
 # ------------------------------------------------------------------------
 
 # set base Docker image to WSO2 API Manager Docker image with latest WSO2 Updates
-FROM docker.wso2.com/wso2am:4.5.0.0
-LABEL maintainer="WSO2 Docker Maintainers <dev@wso2.org>"
+FROM wso2/wso2am:4.5.0
 
 # build arguments for external artifacts
 ARG MYSQL_CONNECTOR_VERSION=8.0.30

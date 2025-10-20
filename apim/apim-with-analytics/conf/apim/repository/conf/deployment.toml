@@ -1,5 +1,9 @@
+[transport.https]
+properties.port = 9443
+properties.proxyPort = 443
+
 [server]
-hostname = "localhost"
+hostname = "am.bimats.com"
 #offset=0
 base_path = "${carbon.protocol}://${carbon.host}:${carbon.management.port}"
 #discard_empty_caches = false
@@ -15,16 +19,16 @@ type = "database_unique_id"
 
 [database.apim_db]
 type = "mysql"
-url = "jdbc:mysql://mysql:3306/WSO2AM_DB?autoReconnect=true&amp;allowPublicKeyRetrieval=true&amp;useSSL=false"
-username = "wso2carbon"
-password = "wso2carbon"
+url = "jdbc:mysql://bim-mysql.mysql.database.azure.com:3306/wso2am_db?autoReconnect=true&amp;allowPublicKeyRetrieval=true&amp;useSSL=false"
+username = "bimadmin"
+password = "1qaz!QAZ"
 driver = "com.mysql.cj.jdbc.Driver"
 
 [database.shared_db]
 type = "mysql"
-url = "jdbc:mysql://mysql:3306/WSO2AM_SHARED_DB?autoReconnect=true&amp;allowPublicKeyRetrieval=true&amp;useSSL=false"
-username = "wso2carbon"
-password = "wso2carbon"
+url = "jdbc:mysql://bim-mysql.mysql.database.azure.com:3306/wso2am_shared_db?autoReconnect=true&amp;allowPublicKeyRetrieval=true&amp;useSSL=false"
+username = "bimadmin"
+password = "1qaz!QAZ"
 driver = "com.mysql.cj.jdbc.Driver"
 
 [keystore.tls]
@@ -65,12 +69,12 @@ show_as_token_endpoint_url = true
 service_url = "https://localhost:${mgt.transport.https.port}/services/"
 username= "${admin.username}"
 password= "${admin.password}"
-ws_endpoint = "ws://localhost:9099"
-wss_endpoint = "wss://localhost:8099"
-http_endpoint = "http://localhost:${http.nio.port}"
-https_endpoint = "https://localhost:${https.nio.port}"
-websub_event_receiver_http_endpoint = "http://localhost:9021"
-websub_event_receiver_https_endpoint = "https://localhost:8021"
+ws_endpoint = "ws://websocket.bimats.com"
+wss_endpoint = "wss://websocket.bimats.com"
+http_endpoint = "http://api.bimats.com"
+https_endpoint = "https://api.bimats.com"
+websub_event_receiver_http_endpoint = "http://websub.bimats.com"
+websub_event_receiver_https_endpoint = "https://websub.bimats.com"
 
 [apim.sync_runtime_artifacts.gateway]
 gateway_labels =["Default"]
@@ -105,11 +109,10 @@ gateway_labels =["Default"]
 
 [apim.analytics]	
 enable = true	
-config_endpoint = "https://analytics-event-auth.choreo.dev/auth/v1"	
-auth_token = "on-prem-key"
+type = "elk"
 
 [apim.ai]
-enable = true
+enable = false
 key = ""
 endpoint = ""
 
