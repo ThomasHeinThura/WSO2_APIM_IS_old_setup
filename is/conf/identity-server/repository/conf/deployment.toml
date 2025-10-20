@@ -14,7 +14,7 @@ type = "database_unique_id"
 
 [database.identity_db]
 type = "mysql"
-url = "jdbc:mysql://bim-mysql.mysql.database.azure.com:3306/wso2is_identity_db?useSSL=true&requireSSL=true&serverTimezone=Asia/Yangon"
+url = "jdbc:mysql://bim-mysql.mysql.database.azure.com:3306/wso2is_identity_db?autoReconnect=true&useSSL=false&allowPublicKeyRetrieval=true"
 username = "bimadmin"
 password = "1qaz!QAZ"
 driver = "com.mysql.cj.jdbc.Driver"
@@ -28,7 +28,7 @@ defaultAutoCommit = true
 
 [database.shared_db]
 type = "mysql"
-url = "jdbc:mysql://bim-mysql.mysql.database.azure.com:3306/wso2is_shared_db?useSSL=true&requireSSL=true&serverTimezone=Asia/Yangon"
+url = "jdbc:mysql://bim-mysql.mysql.database.azure.com:3306/wso2is_shared_db?autoReconnect=true&useSSL=false&allowPublicKeyRetrieval=true"
 username = "bimadmin"
 password = "1qaz!QAZ"
 driver = "com.mysql.cj.jdbc.Driver"
@@ -42,7 +42,7 @@ defaultAutoCommit = true
 
 [database.user]
 type = "mysql"
-url = "jdbc:mysql://bim-mysql.mysql.database.azure.com:3306/wso2is_shared_db?useSSL=true&requireSSL=true&serverTimezone=Asia/Yangon"
+url = "jdbc:mysql://bim-mysql.mysql.database.azure.com:3306/wso2is_shared_db?autoReconnect=true&useSSL=false&allowPublicKeyRetrieval=true"
 username = "bimadmin"
 password = "1qaz!QAZ"
 driver = "com.mysql.cj.jdbc.Driver"
@@ -57,7 +57,7 @@ defaultAutoCommit = true
 [datasource.WSO2ConsentDS]
 id = "WSO2CONSENT_DB"
 type = "mysql"
-url = "jdbc:mysql://bim-mysql.mysql.database.azure.com:3306/wso2is_identity_db?useSSL=true&requireSSL=true&serverTimezone=Asia/Yangon"
+url = "jdbc:mysql://bim-mysql.mysql.database.azure.com:3306/wso2is_identity_db?autoReconnect=true&useSSL=false&allowPublicKeyRetrieval=true"
 username = "bimadmin"
 password = "1qaz!QAZ"
 driver = "com.mysql.cj.jdbc.Driver"
@@ -123,7 +123,6 @@ include_username_in_access_token = false
 [identity_mgt]
 user_self_registration.callback_url = "https://iam.bimats.com/.*"
 
-# User account locking
 [event.default_listener.identity_mgt]
 priority = "50"
 enable = false
@@ -138,7 +137,6 @@ auto_unlock_time_increment_ratio = 2
 auto_unlock_after = 5
 enable_account_locking = true
 
-# Email OTP Configuration
 [authentication.authenticator.email_otp]
 enable = true
 
@@ -159,7 +157,6 @@ emailAddressRegex = '(?<=.{1}).(?=.*@)'
 tokenExpirationTime = 300000
 EnableAccountLockingForFailedAttempts = false
 
-# SMS OTP Configuration
 [authentication.authenticator.sms_otp]
 enable = true
 
@@ -181,7 +178,6 @@ SendOTPDirectlyToMobile = false
 redirectToMultiOptionPageOnFailure = false
 EnableAccountLockingForFailedAttempts = false
 
-# Block all unused fileupload with super tenant permissions
 [[resource.access_control]]
 context = "(.*)/fileupload/service(.*)"
 secure = true
@@ -202,11 +198,10 @@ cross_tenant = true
 permissions = []
 scopes = []
 
-# API Manager notification event listener (for token revocation)
 [[event_listener]]
 id = "token_revocation"
 type = "org.wso2.carbon.identity.core.handler.AbstractIdentityHandler"
-name = "org.wso2.is.notification.ApimOauthEventInterceptor"
+name = "org.wso2.is.notification.ApimOauxEventInterceptor"
 order = 1
 [event_listener.properties]
 notification_endpoint = "https://api.bimats.com:443/internal/data/v1/notify"

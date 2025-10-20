@@ -1,15 +1,24 @@
 services:
   identity-server:
     build: ./dockerfiles/is
+    container_name: wso2is
     restart: unless-stopped
     environment:
-      - NODE_IP=wso2is
-      - JAVA_OPTS=-Xms2048m -Xmx2048m -XX:MaxMetaspaceSize=512m
+      - NODE_IP=127.0.0.1
+      - JAVA_OPTS=-Xms1024m -Xmx1536m -XX:MaxMetaspaceSize=256m
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
     healthcheck:
       test: ["CMD", "curl", "-k", "-f", "https://localhost:9443/carbon/admin/login.jsp"]
       interval: 30s
       timeout: 10s
-      retries: 5
+      retries: 3
       start_period: 180s
     volumes:
       - ./conf/identity-server:/home/wso2carbon/wso2-config-volume
@@ -17,23 +26,12 @@ services:
       - traefik-proxy
     labels:
       - "traefik.enable=true"
-      
-      # HTTPS endpoint (9443)
       - "traefik.http.routers.wso2is-https.rule=Host(`iam.bimats.com`)"
       - "traefik.http.routers.wso2is-https.entrypoints=websecure"
       - "traefik.http.routers.wso2is-https.tls=true"
       - "traefik.http.routers.wso2is-https.tls.certresolver=letsencrypt"
       - "traefik.http.services.wso2is-https.loadbalancer.server.port=9443"
       - "traefik.http.services.wso2is-https.loadbalancer.server.scheme=https"
-      - "traefik.http.routers.wso2is-https.middlewares=default-chain@file"
-      
-      # HTTP endpoint (9763) - optional
-      - "traefik.http.routers.wso2is-http.rule=Host(`iam.bimats.com`) && PathPrefix(`/t/`)"
-      - "traefik.http.routers.wso2is-http.entrypoints=websecure"
-      - "traefik.http.routers.wso2is-http.tls=true"
-      - "traefik.http.routers.wso2is-http.tls.certresolver=letsencrypt"
-      - "traefik.http.services.wso2is-http.loadbalancer.server.port=9763"
-      - "traefik.http.services.wso2is-http.loadbalancer.server.scheme=http"
 
 networks:
   traefik-proxy:
