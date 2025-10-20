@@ -32,6 +32,7 @@ services:
       - "traefik.http.routers.wso2is-https.tls.certresolver=letsencrypt"
       - "traefik.http.services.wso2is-https.loadbalancer.server.port=9443"
       - "traefik.http.services.wso2is-https.loadbalancer.server.scheme=https"
+      - "traefik.http.services.wso2is-https.loadbalancer.serverstransport=wso2-transport@file"
 
 networks:
   traefik-proxy:
