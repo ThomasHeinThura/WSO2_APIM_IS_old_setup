@@ -295,5 +295,7 @@ iat_validity_period = "1h"
 #service_password = "admin"
 
 [apim.open_telemetry]
-remote_tracer.enable = false
-log_tracer.enable = true
+remote_tracer.enable = true
+remote_tracer.name = "jaeger"
+remote_tracer.hostname = "192.168.49.153"
+remote_tracer.port = 14250
